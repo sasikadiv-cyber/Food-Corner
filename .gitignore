@@ -27,3 +27,6 @@ next-env.d.ts
 
 # vercel
 .vercel
+
+# local source export
+/food-corner-source.zip
