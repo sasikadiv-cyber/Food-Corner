@@ -6,7 +6,7 @@ export function VisitSection() {
     <section className="visit-section landing-section" id="visit" aria-labelledby="visit-title">
       <div className="visit-image">
         <Image
-          src="/images/dining-room.png"
+          src="https://images.pexels.com/photos/20184678/pexels-photo-20184678.jpeg?auto=compress&cs=tinysrgb&w=1000"
           alt="Foodzone’s light-filled dining room with pale timber tables and white walls"
           fill
           sizes="(max-width: 760px) 100vw, 58vw"
