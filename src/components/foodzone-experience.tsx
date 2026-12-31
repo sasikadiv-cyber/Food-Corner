@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type TouchEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
 import { CartDrawer, type CartState } from "@/components/cart-drawer";
 import { FaqSection } from "@/components/faq-section";
 import { ArrowIcon, BagIcon, BrandMark, PlusIcon, SearchIcon, SocialIcon } from "@/components/icons";
@@ -28,12 +28,9 @@ export function FoodzoneExperience({ items }: FoodzoneExperienceProps) {
   const [storageReady, setStorageReady] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [heroProgress, setHeroProgress] = useState(0);
-  const [storyProgress, setStoryProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const heroRef = useRef<HTMLElement>(null);
-  const storyRef = useRef<HTMLElement>(null);
   const touchStart = useRef<number | null>(null);
 
   const visibleItems = useMemo(() => items.filter((item) => item.category === category), [category, items]);
@@ -98,39 +95,7 @@ export function FoodzoneExperience({ items }: FoodzoneExperienceProps) {
     updateMotion();
     motionQuery.addEventListener("change", updateMotion);
 
-    let frame = 0;
-    const updateScroll = () => {
-      frame = 0;
-      if (motionQuery.matches) {
-        setHeroProgress(0);
-        setStoryProgress(1);
-        return;
-      }
-      if (heroRef.current) {
-        const rect = heroRef.current.getBoundingClientRect();
-        // The hero is roughly one viewport tall, so scroll across ~75% of its
-        // height instead of (height - viewport) to keep the parallax smooth.
-        const distance = Math.max(1, rect.height * 0.75);
-        setHeroProgress(Math.min(1, Math.max(0, -rect.top / distance)));
-      }
-      if (storyRef.current) {
-        const rect = storyRef.current.getBoundingClientRect();
-        const progress = (window.innerHeight - rect.top) / (window.innerHeight + rect.height * 0.55);
-        setStoryProgress(Math.min(1, Math.max(0, progress)));
-      }
-    };
-    const onScroll = () => {
-      if (!frame) frame = window.requestAnimationFrame(updateScroll);
-    };
-    updateScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      motionQuery.removeEventListener("change", updateMotion);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
+    return () => motionQuery.removeEventListener("change", updateMotion);
   }, []);
 
   useEffect(() => {
@@ -216,33 +181,37 @@ export function FoodzoneExperience({ items }: FoodzoneExperienceProps) {
     return <main className="menu-unavailable"><BrandMark /><p>Our menu is being refreshed. Please check back shortly.</p></main>;
   }
 
-  const effectiveStoryProgress = reducedMotion ? 1 : storyProgress;
-  const converge = Math.min(1, Math.max(0, (effectiveStoryProgress - 0.08) / 0.6));
-  const storyPlates = [
-    { slug: "avocado-poached-egg", startX: -210, startY: -105, startR: -18, endX: -140, endY: 16, endR: -7 },
-    { slug: "citrus-roast-salmon", startX: 15, startY: 145, startR: 12, endX: 0, endY: -18, endR: 1 },
-    { slug: "duck-carrot-jus", startX: 215, startY: -100, startR: 18, endX: 140, endY: 16, endR: 7 },
-  ];
+  const storyPlates = ["avocado-poached-egg", "citrus-roast-salmon", "duck-carrot-jus"];
 
   return (
     <main className="site-shell">
       <section className="hz-hero" ref={heroRef} id="top" aria-label="Foodzone seasonal menu">
-        <div className="hz-glow hz-glow-a" aria-hidden="true" />
-        <div className="hz-glow hz-glow-b" aria-hidden="true" />
+        <div className="hz-media">
+          <Image
+            key={selected.slug}
+            className="hz-media-img"
+            src={selected.image}
+            alt={selected.name}
+            fill
+            priority
+            sizes="100vw"
+          />
+        </div>
+        <div className="hz-scrim" aria-hidden="true" />
 
         <header className="hz-header">
-          <a className="brand-mark hz-fade hz-fade-1" href="#top" aria-label="Foodzone, back to top">
+          <a className="brand-mark" href="#top" aria-label="Foodzone, back to top">
             <BrandMark />
           </a>
 
-          <nav className="hz-nav hz-fade hz-fade-2" aria-label="Page sections">
+          <nav className="hz-nav" aria-label="Page sections">
             <a href="#menu">Menu</a>
             <a href="#philosophy">Our way</a>
             <a href="#reserve">Reservations</a>
             <a href="#visit">Visit</a>
           </nav>
 
-          <div className="hz-header-actions hz-fade hz-fade-3">
+          <div className="hz-header-actions">
             <button className="hz-search" onClick={() => setSearchOpen(true)} aria-label="Search the menu">
               <SearchIcon />
               <span>Search</span>
@@ -257,19 +226,30 @@ export function FoodzoneExperience({ items }: FoodzoneExperienceProps) {
 
         <div className="hz-body">
           <div className="hz-copy">
-            <p className="hz-eyebrow hz-fade hz-fade-3">
+            <p className="hz-eyebrow">
               <i aria-hidden="true" />
               Open now · {mealCategories.find((meal) => meal.id === category)?.time}
             </p>
 
             <h1 className="hz-title">
-              <span className="hz-title-line hz-rise-1">Good food.</span>
-              <span className="hz-title-line hz-title-accent hz-rise-2">No noise.</span>
+              Good food.
+              <span className="hz-title-accent">No noise.</span>
             </h1>
 
-            <p className="hz-lede hz-fade hz-fade-4">{selected.description}</p>
+            <p className="hz-lede">{selected.description}</p>
 
-            <div className="hz-meals hz-fade hz-fade-4" role="group" aria-label="Meal menus">
+            <div className="hz-actions">
+              <button className="hz-btn-primary" onClick={orderSelected}>
+                Order now
+                <strong>{formatPrice(selected.price)}</strong>
+              </button>
+              <a className="hz-btn-ghost" href="#menu">
+                View the menu
+                <ArrowIcon />
+              </a>
+            </div>
+
+            <div className="hz-meals" role="group" aria-label="Meal menus">
               {mealCategories.map((meal) => (
                 <button
                   key={meal.id}
@@ -282,70 +262,29 @@ export function FoodzoneExperience({ items }: FoodzoneExperienceProps) {
                 </button>
               ))}
             </div>
-
-            <div className="hz-actions hz-fade hz-fade-5">
-              <button className="hz-btn-primary" onClick={orderSelected}>
-                Order now
-                <strong>{formatPrice(selected.price)}</strong>
-              </button>
-              <a className="hz-btn-ghost" href="#menu">
-                Browse the full menu
-                <ArrowIcon />
-              </a>
-            </div>
-
-            <dl className="hz-stats hz-fade hz-fade-6">
-              <div>
-                <dt>Kitchen</dt>
-                <dd>7:00 — 22:30</dd>
-              </div>
-              <div>
-                <dt>Local delivery</dt>
-                <dd>{formatPrice(DELIVERY_FEE)}</dd>
-              </div>
-              <div>
-                <dt>Guest rating</dt>
-                <dd>4.9 / 5</dd>
-              </div>
-            </dl>
           </div>
 
-          <div className="hz-gallery">
-            <div
-              className="hz-photo-wrap"
-              style={{ transform: `translate3d(0, ${heroProgress * -26}px, 0) scale(${1 - heroProgress * 0.03})` }}
-            >
-              <figure className="hz-photo">
-                <Image
-                  key={selected.slug}
-                  className="hz-photo-img"
-                  src={selected.image}
-                  alt={selected.name}
-                  fill
-                  priority
-                  sizes="(max-width: 1080px) 92vw, 46vw"
-                />
-                <figcaption className="hz-photo-tag">
-                  {mealCategories.find((meal) => meal.id === category)?.label} · {selected.tags[0]}
-                </figcaption>
-                <div className="hz-dish-card">
-                  <div className="hz-dish-copy">
-                    <p>{selected.name}</p>
-                    <small>{selected.ingredients.slice(0, 3).join(" · ")}</small>
-                  </div>
-                  <span className="hz-dish-price">{formatPrice(selected.price)}</span>
-                  <button
-                    className="hz-dish-add"
-                    onClick={orderSelected}
-                    aria-label={`Add ${selected.name} to your order`}
-                  >
-                    <PlusIcon />
-                  </button>
-                </div>
-              </figure>
+          <aside className="hz-panel" aria-label="Selected dish">
+            <p className="hz-panel-label">
+              {mealCategories.find((meal) => meal.id === category)?.label} · {selected.tags[0]}
+            </p>
+
+            <div className="hz-dish">
+              <div className="hz-dish-copy">
+                <p>{selected.name}</p>
+                <small>{selected.ingredients.slice(0, 3).join(" · ")}</small>
+              </div>
+              <span className="hz-dish-price">{formatPrice(selected.price)}</span>
+              <button
+                className="hz-dish-add"
+                onClick={orderSelected}
+                aria-label={`Add ${selected.name} to your order`}
+              >
+                <PlusIcon />
+              </button>
             </div>
 
-            <div className="hz-thumbs hz-fade hz-fade-5">
+            <div className="hz-thumbs">
               <div className="hz-thumb-track" role="group" aria-label={`${category} dishes`}>
                 {visibleItems.map((item) => (
                   <button
@@ -356,7 +295,7 @@ export function FoodzoneExperience({ items }: FoodzoneExperienceProps) {
                     aria-pressed={selected.slug === item.slug}
                   >
                     <span className="hz-thumb-img">
-                      <Image src={item.image} alt="" fill sizes="38px" />
+                      <Image src={item.image} alt="" fill sizes="32px" />
                     </span>
                     <span className="hz-thumb-copy">
                       <strong>{item.shortName.split("\n")[0]}</strong>
@@ -373,14 +312,12 @@ export function FoodzoneExperience({ items }: FoodzoneExperienceProps) {
                 <button onClick={() => navigate(1)} aria-label="Next dish">›</button>
               </div>
             </div>
-          </div>
+          </aside>
         </div>
 
         <footer className="hz-foot">
-          <p>© 2026 Foodzone · 24 King Street</p>
-          <a className="hz-foot-link" href="#menu">
-            Scroll for the menu <span aria-hidden="true">↓</span>
-          </a>
+          <p>© 2026 Foodzone · 24 King Street, Old Market District</p>
+          <a className="hz-foot-link" href="#menu">See today’s menu <span aria-hidden="true">↓</span></a>
           <div className="hz-social">
             <a href="https://www.facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook"><SocialIcon name="facebook" /></a>
             <a href="https://www.twitter.com" target="_blank" rel="noreferrer" aria-label="Twitter"><SocialIcon name="twitter" /></a>
@@ -389,7 +326,7 @@ export function FoodzoneExperience({ items }: FoodzoneExperienceProps) {
         </footer>
       </section>
 
-      <section className="story-section" id="philosophy" ref={storyRef} aria-labelledby="story-title">
+      <section className="story-section" id="philosophy" aria-labelledby="story-title">
         <div className="story-heading">
           <div>
             <p className="section-kicker">02 / The Foodzone way <span>Our philosophy</span></p>
@@ -402,42 +339,35 @@ export function FoodzoneExperience({ items }: FoodzoneExperienceProps) {
         </div>
 
         <div className="convergence-scene" aria-label="A selection of plates from morning to evening">
-          {storyPlates.map((plate, index) => {
-            const item = items.find((candidate) => candidate.slug === plate.slug);
+          {storyPlates.map((slug, index) => {
+            const item = items.find((candidate) => candidate.slug === slug);
             if (!item) return null;
-            const x = plate.startX + (plate.endX - plate.startX) * converge;
-            const y = plate.startY + (plate.endY - plate.startY) * converge;
-            const rotation = plate.startR + (plate.endR - plate.startR) * converge;
             return (
               <button
-                key={plate.slug}
+                key={slug}
                 className={`story-plate story-plate-${index + 1}`}
                 onClick={() => {
                   selectItem(item);
                   heroRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
                 }}
-                style={{
-                  transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${rotation}deg) scale(${0.84 + converge * 0.16})`,
-                  zIndex: index === 1 ? 2 : 1,
-                }}
                 aria-label={`View ${item.name}`}
               >
-                <Image src={item.image} alt={item.name} fill sizes="(max-width: 760px) 48vw, 28vw" />
+                <Image src={item.image} alt={item.name} fill sizes="(max-width: 640px) 92vw, 30vw" />
                 <span>{item.category} · {formatPrice(item.price)}</span>
               </button>
             );
           })}
-          <p className="scene-note" style={{ opacity: converge }}>Morning to evening, one considered menu.</p>
+          <p className="scene-note">Morning to evening, one considered menu.</p>
         </div>
 
         <div className="principles-grid">
-          <article style={{ "--reveal": converge, "--delay": 0 } as CSSProperties}>
+          <article>
             <span>01</span><h3>Local first</h3><p>We buy from twelve independent growers and choose the best of each morning’s harvest.</p>
           </article>
-          <article style={{ "--reveal": converge, "--delay": 1 } as CSSProperties}>
+          <article>
             <span>02</span><h3>Open daily</h3><p>Breakfast from 7:00, lunch through the afternoon, and dinner until 22:30.</p>
           </article>
-          <article style={{ "--reveal": converge, "--delay": 2 } as CSSProperties}>
+          <article>
             <span>03</span><h3>At our table</h3><p>24 King Street, in the old market district. Walk-ins are always welcome.</p>
           </article>
         </div>

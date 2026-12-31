@@ -4,6 +4,7 @@ import "./globals.css";
 import "./sections.css";
 import "./rounded.css";
 import "./hero.css";
+import "./clean.css";
 
 export const metadata: Metadata = {
   title: "Foodzone — Good food. No noise.",
