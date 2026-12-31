@@ -4,12 +4,13 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type TouchEvent } from "react";
 import { CartDrawer, type CartState } from "@/components/cart-drawer";
 import { FaqSection } from "@/components/faq-section";
-import { ArrowIcon, BagIcon, BrandMark, SearchIcon, SocialIcon } from "@/components/icons";
+import { ArrowIcon, BagIcon, BrandMark, PlusIcon, SearchIcon, SocialIcon } from "@/components/icons";
 import { MenuSection } from "@/components/menu-section";
 import { ReservationSection } from "@/components/reservation-section";
 import { SearchDialog } from "@/components/search-dialog";
 import { VisitSection } from "@/components/visit-section";
 import {
+  DELIVERY_FEE,
   formatPrice,
   mealCategories,
   type MealCategory,
@@ -107,7 +108,9 @@ export function FoodzoneExperience({ items }: FoodzoneExperienceProps) {
       }
       if (heroRef.current) {
         const rect = heroRef.current.getBoundingClientRect();
-        const distance = Math.max(1, rect.height - window.innerHeight);
+        // The hero is roughly one viewport tall, so scroll across ~75% of its
+        // height instead of (height - viewport) to keep the parallax smooth.
+        const distance = Math.max(1, rect.height * 0.75);
         setHeroProgress(Math.min(1, Math.max(0, -rect.top / distance)));
       }
       if (storyRef.current) {
@@ -223,126 +226,167 @@ export function FoodzoneExperience({ items }: FoodzoneExperienceProps) {
 
   return (
     <main className="site-shell">
-      <section className="hero-scroll" ref={heroRef} id="top" aria-label="Foodzone seasonal menu">
-        <div className="hero-sticky">
-          <div className="stage">
-            <header className="site-header">
-              <a className="brand-mark entrance entrance-1" href="#top" aria-label="Foodzone, back to top">
-                <BrandMark />
-              </a>
-              <button className="search-trigger entrance entrance-2" onClick={() => setSearchOpen(true)} aria-label="Search menu">
-                <SearchIcon />
-                <span>Search</span>
-                <kbd>/</kbd>
-              </button>
-              <div className="header-actions entrance entrance-3">
-                <nav className="meal-nav" aria-label="Meal menus">
-                  {mealCategories.map((meal) => (
-                    <button
-                      key={meal.id}
-                      data-active={category === meal.id}
-                      onClick={() => changeCategory(meal.id)}
-                      aria-pressed={category === meal.id}
-                    >
-                      {meal.label}
-                    </button>
-                  ))}
-                </nav>
-                <button className="bag-trigger" onClick={() => setCartOpen(true)} aria-label={`Open order, ${cartCount} items`}>
-                  <BagIcon />
-                  <span key={cartCount} data-empty={cartCount === 0}>{cartCount}</span>
-                </button>
-              </div>
-            </header>
+      <section className="hz-hero" ref={heroRef} id="top" aria-label="Foodzone seasonal menu">
+        <div className="hz-glow hz-glow-a" aria-hidden="true" />
+        <div className="hz-glow hz-glow-b" aria-hidden="true" />
 
-            <div className="hero-main">
-              <div className="brand-statement">
-                <h1 aria-label="Food zone">
-                  <span className="title-mask"><span>food</span></span>
-                  <span className="title-mask"><em>zone</em></span>
-                </h1>
-                <div className="brand-description" key={selected.slug}>
-                  <span />
-                  <div>
-                    <p>{selected.description}</p>
-                    <small>
-                      {mealCategories.find((meal) => meal.id === category)?.time} · {selected.tags[0]}
-                    </small>
-                  </div>
-                </div>
-              </div>
+        <header className="hz-header">
+          <a className="brand-mark hz-fade hz-fade-1" href="#top" aria-label="Foodzone, back to top">
+            <BrandMark />
+          </a>
 
-              <div className="dish-column">
-                <div
-                  className="dish-scroll-transform"
-                  style={{ transform: `translate3d(0, ${heroProgress * 48}px, 0) rotate(${heroProgress * 9}deg) scale(${1 + heroProgress * 0.1})` }}
+          <nav className="hz-nav hz-fade hz-fade-2" aria-label="Page sections">
+            <a href="#menu">Menu</a>
+            <a href="#philosophy">Our way</a>
+            <a href="#reserve">Reservations</a>
+            <a href="#visit">Visit</a>
+          </nav>
+
+          <div className="hz-header-actions hz-fade hz-fade-3">
+            <button className="hz-search" onClick={() => setSearchOpen(true)} aria-label="Search the menu">
+              <SearchIcon />
+              <span>Search</span>
+              <kbd>/</kbd>
+            </button>
+            <button className="hz-bag" onClick={() => setCartOpen(true)} aria-label={`Open order, ${cartCount} items`}>
+              <BagIcon />
+              <span key={cartCount} data-empty={cartCount === 0}>{cartCount}</span>
+            </button>
+          </div>
+        </header>
+
+        <div className="hz-body">
+          <div className="hz-copy">
+            <p className="hz-eyebrow hz-fade hz-fade-3">
+              <i aria-hidden="true" />
+              Open now · {mealCategories.find((meal) => meal.id === category)?.time}
+            </p>
+
+            <h1 className="hz-title">
+              <span className="hz-title-line hz-rise-1">Good food.</span>
+              <span className="hz-title-line hz-title-accent hz-rise-2">No noise.</span>
+            </h1>
+
+            <p className="hz-lede hz-fade hz-fade-4">{selected.description}</p>
+
+            <div className="hz-meals hz-fade hz-fade-4" role="group" aria-label="Meal menus">
+              {mealCategories.map((meal) => (
+                <button
+                  key={meal.id}
+                  data-active={category === meal.id}
+                  onClick={() => changeCategory(meal.id)}
+                  aria-pressed={category === meal.id}
                 >
-                  <div className="dish-ambient">
-                    <div
-                      className="dish-frame"
-                      onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }}
-                      onTouchEnd={handleSwipe}
-                    >
-                      <Image
-                        key={selected.slug}
-                        className="dish-image"
-                        src={selected.image}
-                        alt={`${selected.name}, served on a white plate`}
-                        fill
-                        priority
-                        sizes="(max-width: 760px) 82vw, 48vw"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <button className="order-button order-reveal" onClick={orderSelected}>
-                  <strong>{formatPrice(selected.price)}</strong>
-                  <span />
-                  <span>Order now</span>
-                  <ArrowIcon />
+                  {meal.label}
+                  <small>{meal.time}</small>
                 </button>
-              </div>
+              ))}
+            </div>
 
-              <aside className="dish-rail" aria-label={`${category} dishes`}>
-                {visibleItems.map((item, index) => (
+            <div className="hz-actions hz-fade hz-fade-5">
+              <button className="hz-btn-primary" onClick={orderSelected}>
+                Order now
+                <strong>{formatPrice(selected.price)}</strong>
+              </button>
+              <a className="hz-btn-ghost" href="#menu">
+                Browse the full menu
+                <ArrowIcon />
+              </a>
+            </div>
+
+            <dl className="hz-stats hz-fade hz-fade-6">
+              <div>
+                <dt>Kitchen</dt>
+                <dd>7:00 — 22:30</dd>
+              </div>
+              <div>
+                <dt>Local delivery</dt>
+                <dd>{formatPrice(DELIVERY_FEE)}</dd>
+              </div>
+              <div>
+                <dt>Guest rating</dt>
+                <dd>4.9 / 5</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="hz-gallery">
+            <div
+              className="hz-photo-wrap"
+              style={{ transform: `translate3d(0, ${heroProgress * -26}px, 0) scale(${1 - heroProgress * 0.03})` }}
+            >
+              <figure className="hz-photo">
+                <Image
+                  key={selected.slug}
+                  className="hz-photo-img"
+                  src={selected.image}
+                  alt={selected.name}
+                  fill
+                  priority
+                  sizes="(max-width: 1080px) 92vw, 46vw"
+                />
+                <figcaption className="hz-photo-tag">
+                  {mealCategories.find((meal) => meal.id === category)?.label} · {selected.tags[0]}
+                </figcaption>
+                <div className="hz-dish-card">
+                  <div className="hz-dish-copy">
+                    <p>{selected.name}</p>
+                    <small>{selected.ingredients.slice(0, 3).join(" · ")}</small>
+                  </div>
+                  <span className="hz-dish-price">{formatPrice(selected.price)}</span>
+                  <button
+                    className="hz-dish-add"
+                    onClick={orderSelected}
+                    aria-label={`Add ${selected.name} to your order`}
+                  >
+                    <PlusIcon />
+                  </button>
+                </div>
+              </figure>
+            </div>
+
+            <div className="hz-thumbs hz-fade hz-fade-5">
+              <div className="hz-thumb-track" role="group" aria-label={`${category} dishes`}>
+                {visibleItems.map((item) => (
                   <button
                     key={item.slug}
-                    className="dish-option"
+                    className="hz-thumb"
                     data-active={selected.slug === item.slug}
                     onClick={() => setSelectedSlug(item.slug)}
                     aria-pressed={selected.slug === item.slug}
-                    style={{ "--option-index": index } as CSSProperties}
                   >
-                    <span className="option-image">
-                      <Image src={item.image} alt="" fill sizes="82px" />
+                    <span className="hz-thumb-img">
+                      <Image src={item.image} alt="" fill sizes="38px" />
                     </span>
-                    <span className="option-copy">
+                    <span className="hz-thumb-copy">
                       <strong>{item.shortName.split("\n")[0]}</strong>
-                      <span>{item.shortName.split("\n")[1]}</span>
                       <small>{formatPrice(item.price)}</small>
                     </span>
                   </button>
                 ))}
-              </aside>
+              </div>
+              <div className="hz-thumb-nav">
+                <button onClick={() => navigate(-1)} aria-label="Previous dish">‹</button>
+                <span>
+                  {String(selectedIndex + 1).padStart(2, "0")} / {String(visibleItems.length).padStart(2, "0")}
+                </span>
+                <button onClick={() => navigate(1)} aria-label="Next dish">›</button>
+              </div>
             </div>
-
-            <footer className="stage-footer entrance entrance-5">
-              <p>© 2026 Foodzone</p>
-              <div className="carousel-controls">
-                <button onClick={() => navigate(-1)} aria-label="Previous dish"><span>‹</span> Prev</button>
-                <span className="current-slide">{String(selectedIndex + 1).padStart(2, "0")}</span>
-                <span className="slide-line"><i style={{ width: `${((selectedIndex + 1) / visibleItems.length) * 100}%` }} /></span>
-                <span>{String(visibleItems.length).padStart(2, "0")}</span>
-                <button onClick={() => navigate(1)} aria-label="Next dish">Next <span>›</span></button>
-              </div>
-              <div className="social-links">
-                <a href="https://www.facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook"><SocialIcon name="facebook" /></a>
-                <a href="https://www.twitter.com" target="_blank" rel="noreferrer" aria-label="Twitter"><SocialIcon name="twitter" /></a>
-                <a href="https://www.instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram"><SocialIcon name="instagram" /></a>
-              </div>
-            </footer>
           </div>
         </div>
+
+        <footer className="hz-foot">
+          <p>© 2026 Foodzone · 24 King Street</p>
+          <a className="hz-foot-link" href="#menu">
+            Scroll for the menu <span aria-hidden="true">↓</span>
+          </a>
+          <div className="hz-social">
+            <a href="https://www.facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook"><SocialIcon name="facebook" /></a>
+            <a href="https://www.twitter.com" target="_blank" rel="noreferrer" aria-label="Twitter"><SocialIcon name="twitter" /></a>
+            <a href="https://www.instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram"><SocialIcon name="instagram" /></a>
+          </div>
+        </footer>
       </section>
 
       <section className="story-section" id="philosophy" ref={storyRef} aria-labelledby="story-title">
