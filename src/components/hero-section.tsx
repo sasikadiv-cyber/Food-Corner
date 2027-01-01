@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowIcon, LogoMark, StarIcon } from "@/components/icons";
+import { ArrowIcon, BoxIcon, StarIcon } from "@/components/icons";
 import { formatPrice, type MenuItem } from "@/lib/menu-data";
 
 type HeroSectionProps = {
@@ -63,7 +63,9 @@ export function HeroSection({ hero, heroIndex, totalCount, onPrev, onNext, onOrd
           />
         </div>
         <div className="hero-chip">
-          <LogoMark className="hero-chip-mark" />
+          <span className="hero-chip-icon">
+            <BoxIcon />
+          </span>
           <div>
             <strong>{hero.name}</strong>
             <span>Ready in {hero.prepMinutes} min</span>

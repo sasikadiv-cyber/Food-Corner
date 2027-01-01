@@ -508,6 +508,25 @@ h2 {
   object-fit: contain;
 }
 
+/* Soft ground shadow under the hero plate, like the reference design */
+.hero-dish::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 6.5%;
+  width: 66%;
+  height: 11%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    closest-side,
+    rgba(24, 24, 20, 0.28),
+    rgba(24, 24, 20, 0.14) 52%,
+    rgba(24, 24, 20, 0) 100%
+  );
+  filter: blur(13px);
+  pointer-events: none;
+}
+
 .hero-chip {
   position: absolute;
   top: 7%;
@@ -522,9 +541,19 @@ h2 {
   box-shadow: var(--shadow-card);
 }
 
-.hero-chip-mark {
-  width: 34px;
-  height: 34px;
+.hero-chip-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--beige);
+  color: var(--ink);
+}
+
+.hero-chip-icon svg {
+  width: 18px;
+  height: 18px;
 }
 
 .hero-chip strong {
