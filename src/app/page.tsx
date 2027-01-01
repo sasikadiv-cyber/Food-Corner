@@ -1,8 +1,8 @@
-import { FoodzoneExperience } from "@/components/foodzone-experience";
+import { FoodCornerExperience } from "@/components/food-corner-experience";
 import { menuSeed, type MenuItem } from "@/lib/menu-data";
 
 const items: MenuItem[] = menuSeed.map((item, index) => ({ ...item, id: index + 1 }));
 
 export default function HomePage() {
-  return <FoodzoneExperience items={items} />;
+  return <FoodCornerExperience items={items} />;
 }

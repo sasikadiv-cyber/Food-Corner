@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CloseIcon, SearchIcon } from "@/components/icons";
 import { keepFocusInside } from "@/lib/dialog-utils";
 import { formatPrice, type MenuItem } from "@/lib/menu-data";
@@ -40,8 +40,8 @@ export function SearchDialog({ open, items, onClose, onSelect }: SearchDialogPro
       <button className="modal-backdrop" onClick={onClose} aria-label="Close search" tabIndex={-1} />
       <section className="search-dialog" role="dialog" aria-modal="true" aria-labelledby="search-title">
         <div className="dialog-topline">
-          <p id="search-title">Find your plate</p>
-          <button className="icon-button" onClick={onClose} aria-label="Close search">
+          <p id="search-title">Find your food</p>
+          <button className="icon-pill" onClick={onClose} aria-label="Close search">
             <CloseIcon />
           </button>
         </div>
@@ -60,18 +60,9 @@ export function SearchDialog({ open, items, onClose, onSelect }: SearchDialogPro
           />
           <span>{String(results.length).padStart(2, "0")}</span>
         </div>
-        <div className="search-caption">
-          <span>{query ? "Matching dishes" : "The full menu"}</span>
-          <span>Press enter for first result</span>
-        </div>
         <div className="search-results" aria-live="polite">
           {results.map((item, index) => (
-            <button
-              className="search-result"
-              key={item.slug}
-              onClick={() => onSelect(item)}
-              style={{ "--result-index": index } as React.CSSProperties}
-            >
+            <button className="search-result" key={item.slug} onClick={() => onSelect(item)} style={{ "--result-index": index } as CSSProperties}>
               <span className="search-result-image">
                 <Image src={item.image} alt="" fill sizes="64px" />
               </span>
@@ -80,15 +71,15 @@ export function SearchDialog({ open, items, onClose, onSelect }: SearchDialogPro
                 <small>{item.ingredients.slice(0, 3).join(" · ")}</small>
               </span>
               <span className="search-result-meta">
-                <small>{item.category}</small>
+                <small>{item.prepMinutes} min</small>
                 <strong>{formatPrice(item.price)}</strong>
               </span>
             </button>
           ))}
           {results.length === 0 && (
             <div className="search-empty">
-              <p>No plates found for “{query}”.</p>
-              <span>Try “vegetarian”, “mushroom” or “avocado”.</span>
+              <p>No dishes found for “{query}”.</p>
+              <span>Try “pancakes”, “salmon” or “vegetarian”.</span>
               <button onClick={() => setQuery("")}>See the full menu</button>
             </div>
           )}
