@@ -19,7 +19,7 @@ export function PromoSection({ onOrderNow }: { onOrderNow: () => void }) {
       </div>
       <div className="promo-visual" data-reveal="">
         <Image
-          src="/dishes/pumpkin-grains.png"
+          src="/dishes/pumpkin-grains.jpg"
           alt="A freshly prepared plate from the Food Corner kitchen"
           fill
           sizes="(max-width: 900px) 80vw, 380px"
