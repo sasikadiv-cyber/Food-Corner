@@ -340,7 +340,7 @@ h2 {
   display: flex;
   align-items: center;
   gap: 34px;
-  padding: 22px 44px;
+  padding: 22px 0;
 }
 
 .brand {
@@ -444,7 +444,7 @@ h2 {
   grid-template-columns: 1.02fr 0.98fr;
   align-items: center;
   gap: 30px;
-  padding: 26px 64px 84px;
+  padding: 26px 0 84px;
 }
 
 .hero-title {
@@ -651,7 +651,7 @@ h2 {
 /* ------------------------------- food types ------------------------------- */
 
 .food-types {
-  padding: 66px 64px 88px;
+  padding: 66px 0 88px;
   background: var(--beige);
 }
 
@@ -711,7 +711,7 @@ h2 {
 /* ------------------------------- menu cards ------------------------------- */
 
 .menu-cards-section {
-  padding: 92px 64px;
+  padding: 92px 0;
   background: var(--card);
 }
 
@@ -935,7 +935,7 @@ h2 {
 /* ------------------------------- how it works ----------------------------- */
 
 .how-it-works {
-  padding: 92px 64px 96px;
+  padding: 92px 0 96px;
   background: var(--beige);
 }
 
@@ -996,7 +996,7 @@ h2 {
   grid-template-columns: 0.92fr 1.08fr;
   align-items: center;
   gap: 64px;
-  padding: 104px 64px;
+  padding: 104px 0;
   background: var(--card);
 }
 
@@ -1067,7 +1067,7 @@ h2 {
   grid-template-columns: 1.1fr 0.9fr;
   align-items: center;
   gap: 50px;
-  padding: 96px 64px;
+  padding: 96px 0;
   background: var(--beige);
 }
 
@@ -1099,7 +1099,7 @@ h2 {
 /* ------------------------------- testimonials ----------------------------- */
 
 .testimonials {
-  padding: 92px 64px;
+  padding: 92px 0;
   background: var(--card);
 }
 
@@ -1166,7 +1166,7 @@ h2 {
 /* ----------------------------------- faq ---------------------------------- */
 
 .faq-section {
-  padding: 92px 64px 100px;
+  padding: 92px 0 100px;
   background: var(--beige);
 }
 
@@ -1244,7 +1244,7 @@ h2 {
 }
 
 .site-footer {
-  padding: 56px 64px 26px;
+  padding: 56px 0 26px;
   background: #131311;
   color: #ffffff;
 }
@@ -1949,18 +1949,7 @@ h2 {
 
 @media (max-width: 1180px) {
   .hero {
-    padding: 26px 44px 70px;
-  }
-
-  .food-types,
-  .menu-cards-section,
-  .how-it-works,
-  .care-section,
-  .promo-section,
-  .testimonials,
-  .faq-section {
-    padding-left: 44px;
-    padding-right: 44px;
+    padding: 26px 0 70px;
   }
 
   .how-grid {
@@ -1984,14 +1973,14 @@ h2 {
   }
 
   .site-header {
-    padding: 16px 20px;
+    padding: 16px 0;
     gap: 14px;
   }
 
   .hero {
     grid-template-columns: 1fr;
     gap: 46px;
-    padding: 18px 24px 64px;
+    padding: 18px 0 64px;
   }
 
   .hero-visual {
@@ -2008,7 +1997,7 @@ h2 {
   .care-section {
     grid-template-columns: 1fr;
     gap: 40px;
-    padding: 80px 24px;
+    padding: 80px 0;
   }
 
   .care-image {
@@ -2018,7 +2007,7 @@ h2 {
   .promo-section {
     grid-template-columns: 1fr;
     gap: 40px;
-    padding: 80px 24px;
+    padding: 80px 0;
   }
 
   .promo-visual {
@@ -2030,7 +2019,7 @@ h2 {
   .how-it-works,
   .testimonials,
   .faq-section {
-    padding: 74px 24px;
+    padding: 74px 0;
   }
 
   .footer-top {
@@ -2045,7 +2034,7 @@ h2 {
 
 @media (max-width: 620px) {
   .hero {
-    padding: 12px 16px 56px;
+    padding: 12px 0 56px;
   }
 
   .hero-stats {
@@ -2074,7 +2063,7 @@ h2 {
   .promo-section,
   .testimonials,
   .faq-section {
-    padding: 60px 16px;
+    padding: 60px 0;
   }
 
   .food-type-grid {
